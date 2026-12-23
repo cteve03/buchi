@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>不迟交 · 核心数据流</title>
+<style>
+  :root {
+    --paper: #f4efe5;
+    --surface: #fffdf8;
+    --ink: #1d2b2e;
+    --ink-soft: #33464a;
+    --muted: #6d7a7b;
+    --line: #e3d8c4;
+    --brand: #c2410c;
+    --brand-soft: #fbe8dc;
+    --teal: #1f5f57;
+    --teal-soft: #e1efeb;
+    --amber: #a85a0a;
+    --amber-soft: #fbeed6;
+    --ink-soft-bg: #ebe4d6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .page {
+    width: 1600px;
+    margin: 0 auto;
+    padding: 38px 42px 30px;
+    background:
+      radial-gradient(900px 420px at 94% -8%, rgba(194, 65, 12, 0.09), transparent 62%),
+      radial-gradient(720px 460px at -8% 100%, rgba(31, 95, 87, 0.09), transparent 62%),
+      var(--paper);
+  }
+  .head { margin-bottom: 26px; }
+  .eyebrow { margin: 0 0 8px; color: var(--brand); font-size: 12px; font-weight: 800; letter-spacing: 0.16em; }
+  h1 { margin: 0; font-size: 38px; line-height: 1.18; letter-spacing: -0.03em; }
+  .sub { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 960px; }
+  .chains { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .chain { padding: 22px 22px 18px; border: 1px solid var(--line); border-radius: 22px; background: rgba(255, 253, 248, 0.86); box-shadow: 0 12px 32px rgba(44, 34, 20, 0.06); }
+  .chain-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+  .chain-head h2 { margin: 0; font-size: 19px; font-weight: 800; }
+  .chain-head span { color: var(--muted); font-size: 12px; font-weight: 650; }
+  .steps { position: relative; display: flex; flex-direction: column; gap: 14px; }
+  .steps::before { content: ""; position: absolute; top: 18px; bottom: 18px; left: 17px; width: 2px; background: repeating-linear-gradient(to bottom, #ddcfb7 0 6px, transparent 6px 11px); }
+  .step { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .step-no { position: relative; z-index: 1; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--surface); border-radius: 50%; background: var(--ink); color: #fffdf8; font-size: 13px; font-weight: 800; box-shadow: 0 3px 8px rgba(29, 43, 46, 0.18); }
+  .step-body { padding: 2px 0 0; }
+  .step-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 13.5px; font-weight: 750; line-height: 1.4; }
+  .layer-tag { padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.03em; }
+  .tag-ui { background: var(--brand-soft); color: var(--brand); }
+  .tag-proxy { background: var(--ink-soft-bg); color: var(--ink-soft); }
+  .tag-api { background: var(--teal-soft); color: var(--teal); }
+  .tag-data { background: var(--amber-soft); color: var(--amber); }
+  .step p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+  code { padding: 2px 6px; border-radius: 5px; background: #f2ecdf; color: var(--ink-soft); font-family: Consolas, "Cascadia Mono", monospace; font-size: 11.5px; word-break: break-all; }
+  .rules { margin-top: 22px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .rule { padding: 14px 15px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 253, 248, 0.78); }
+  .rule b { display: block; margin-bottom: 4px; font-size: 12.5px; font-weight: 800; }
+  .rule span { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.55; }
+  .foot { display: flex; justify-content: space-between; gap: 20px; margin-top: 22px; color: var(--muted); font-size: 11.5px; }
+  .foot strong { color: var(--ink-soft); }
+</style>
+</head>
+<body>
+  <main class="page">
+    <header class="head">
+      <p class="eyebrow">DATA FLOW · FROM FORM TO PIXEL</p>
+      <h1>核心数据流：一条任务从输入到落库，再回到页面</h1>
+      <p class="sub">
+        以“新建任务 → 首页看到它”为主线：表现层把本地时间转为 UTC ISO，经共享隧道和反向代理进入服务层，
+        由 SQLite 持久化，再以统一响应返回，由 Vue 重新渲染倒计时、逾期标签和统计卡片。
+      </p>
+    </header>
+
+    <section class="chains">
+      <article class="chain">
+        <div class="chain-head"><h2>写入链路 · 新建任务</h2><span>POST /buchi/api/tasks</span></div>
+        <div class="steps">
+          <div class="step">
+            <span class="step-no">1</span>
+            <div class="step-body">
+              <p class="step-title">输入表单 <span class="layer-tag tag-ui">表现层</span></p>
+              <p>标题、所属课程、类型、截止时间（<code>datetime-local</code>）、备注；提交前做非空、长度与时间格式校验。</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-no">2</span>
+            <div class="step-body">
+              <p class="step-title">时间转换 <span class="layer-tag tag-ui">表现层</span></p>
+              <p><code>new Date(localValue).toISOString()</code>，浏览器本地时间 → UTC ISO-8601，服务端只接收带时区的时间。</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-no">3</span>
+            <div class="step-body">
+              <p class="step-title">发起请求 <span class="layer-tag tag-ui">表现层</span></p>
+              <p><code>POST /buchi/api/tasks</code>，请求头带 <code>Authorization: Bearer &lt;JWT&gt;</code>，请求体为 JSON。</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-no">4</span>
+            <div class="step-body">
+              <p class="step-title">路径分流 <span class="layer-tag tag-proxy">部署层</span></p>
+              <p>反向代理监听 3002：去掉 <code>/buchi</code> 前缀后转发到 <code>http://127.0.0.1:3001/api/tasks</code>；其它路径仍去实验五 3000。</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-no">5</span>
+            <div class="step-body">
+              <p class="step-title">鉴权与校验 <span class="layer-tag tag-api">服务层</span></p>
+              <p>JWT 解出 userId → Zod 校验字段 → 检查 course 属于当前用户 → 组装 INSERT；不信任请求体里的 user_id。</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-no">6</span>
+            <div class="step-body">
+              <p class="step-title">落库 <span class="layer-tag tag-data">数据层</span></p>
+              <p><code>INSERT INTO tasks (...)</code>；status 默认 TODO，completed_at 为 NULL，due_at 存 UTC；返回新行与自增 id。</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-no">7</span>
+            <div class="step-body">
+              <p class="step-title">统一响应 <span class="layer-tag tag-api">服务层</span></p>
+              <p><code>201 { code: 0, message: "ok", data: {...task} }</code>；前端收到后关闭弹窗、提示成功并重新拉取清单。</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="chain">
+        <div class="chain-head"><h2>读取链路 · 首页渲染</h2><span>GET /buchi/api/tasks + /stats/summary</span></div>
+        <div class="steps">
+          <div class="step">
+            <span class="step-no">1</span>
+            <div class="step-body">
+              <p class="step-title">查询参数 <span class="layer-tag tag-ui">表现层</span></p>
+              <p><code>GET /buchi/api/tasks?view=todo&amp;course_id=&amp;q=&amp;page=1&amp;size=10&amp;sort=due</code>，同时请求统计接口。</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-no">2</span>
+            <div class="step-body">
+              <p class="step-title">代理转发 <span class="layer-tag tag-proxy">部署层</span></p>
+              <p>代理把 <code>/buchi/api/*</code> 改写成 3001 的 <code>/api/*</code>，并保留查询串与 Authorization 头。</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-no">3</span>
+            <div class="step-body">
+              <p class="step-title">组装查询 <span class="layer-tag tag-api">服务层</span></p>
+              <p>按 <code>t.user_id = req.user.id</code> 过滤；view=today/week 只取 TODO；关键字做 LIKE 转义；按 due_at 排序与分页。</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-no">4</span>
+            <div class="step-body">
+              <p class="step-title">SQLite 读取 <span class="layer-tag tag-data">数据层</span></p>
+              <p>列表与 COUNT 查询；统计接口用 <code>SUM(CASE WHEN ...)</code> 聚合未完成、逾期、今日、7 天内、已完成。</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-no">5</span>
+            <div class="step-body">
+              <p class="step-title">响应数据 <span class="layer-tag tag-api">服务层</span></p>
+              <p><code>{ items, page, size, total, total_pages }</code> 与 <code>{ todo, overdue, today, week, done, total }</code>。</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-no">6</span>
+            <div class="step-body">
+              <p class="step-title">页面渲染 <span class="layer-tag tag-ui">表现层</span></p>
+              <p>任务卡片、倒计时（due_at − now）、逾期标红、类型/课程标签、统计卡片与分页；已完成任务不再计入逾期和今日/7 天统计。</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="rules">
+      <div class="rule"><b>时间</b><span>存 UTC ISO-8601（如 <code>2026-12-25T15:59:00.000Z</code>），前端按浏览器本地时区展示。</span></div>
+      <div class="rule"><b>状态</b><span>TODO ⇄ DONE；完成写入 completed_at，取消完成清空；无需数据库触发器。</span></div>
+      <div class="rule"><b>视图</b><span>todo 含逾期；today 与 week 只列未完成；done 只列已完成；all 全部；overdue 仅逾期。</span></div>
+      <div class="rule"><b>权限</b><span>所有读写都带 user_id 条件；访问他人任务/课程返回 403；不存在的资源返回 404。</span></div>
+    </section>
+
+    <footer class="foot">
+      <span><strong>不迟交</strong> · 数据流与接口契约见 docs/API.md、docs/DATA_MODEL.md</span>
+      <span>v1.0.0 · 2026-12-23</span>
+    </footer>
+  </main>
+</body>
+</html>

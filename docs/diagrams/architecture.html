@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>不迟交 · 四层架构</title>
+<style>
+  :root {
+    --paper: #f4efe5;
+    --surface: #fffdf8;
+    --ink: #1d2b2e;
+    --ink-soft: #33464a;
+    --muted: #6d7a7b;
+    --line: #e3d8c4;
+    --line-strong: #d3c5ad;
+    --brand: #c2410c;
+    --teal: #1f5f57;
+    --amber: #a85a0a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .page {
+    width: 1600px;
+    margin: 0 auto;
+    padding: 38px 42px 30px;
+    background:
+      radial-gradient(900px 420px at 94% -8%, rgba(194, 65, 12, 0.09), transparent 62%),
+      radial-gradient(720px 460px at -8% 100%, rgba(31, 95, 87, 0.09), transparent 62%),
+      var(--paper);
+  }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; margin-bottom: 26px; }
+  .eyebrow { margin: 0 0 8px; color: var(--brand); font-size: 12px; font-weight: 800; letter-spacing: 0.16em; }
+  h1 { margin: 0; font-size: 38px; line-height: 1.18; letter-spacing: -0.03em; }
+  .sub { margin: 10px 0 0; color: var(--muted); font-size: 14px; max-width: 860px; line-height: 1.7; }
+  .meta { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  .meta span { padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 253, 248, 0.75); color: var(--muted); font-size: 12px; font-weight: 650; white-space: nowrap; }
+  .main { display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 28px; align-items: start; }
+  .layers { display: flex; flex-direction: column; }
+  .layer {
+    display: grid;
+    grid-template-columns: 128px minmax(0, 1fr);
+    gap: 20px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: rgba(255, 253, 248, 0.9);
+    box-shadow: 0 8px 24px rgba(44, 34, 20, 0.06);
+  }
+  .layer-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14px 12px;
+    border-radius: 14px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .layer-no { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; opacity: 0.75; }
+  .layer-name { font-size: 20px; font-weight: 800; letter-spacing: 0.02em; }
+  .layer-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .layer-head h2 { margin: 0; font-size: 19px; letter-spacing: -0.01em; }
+  .tag { padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; }
+  .role { margin: 0 0 10px; color: var(--ink-soft); font-size: 13.5px; line-height: 1.65; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { padding: 5px 9px; border: 1px solid var(--line); border-radius: 9px; background: #fffdf9; color: #4d5d5e; font-size: 12px; font-weight: 600; }
+  .link { position: relative; display: flex; align-items: center; justify-content: center; min-height: 46px; }
+  .link::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: repeating-linear-gradient(to bottom, var(--line-strong) 0 6px, transparent 6px 11px); }
+  .link::after { content: ""; position: absolute; left: calc(50% - 5px); bottom: 1px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid var(--line-strong); }
+  .link span { position: relative; z-index: 1; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--muted); font-size: 11.5px; font-weight: 650; }
+  .layer.p1 { --accent: var(--brand); --accent-soft: #fbe8dc; }
+  .layer.p2 { --accent: var(--teal); --accent-soft: #e1efeb; }
+  .layer.p3 { --accent: var(--amber); --accent-soft: #fbeed6; }
+  .layer.p4 { --accent: var(--ink); --accent-soft: #ebe4d6; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 2px; }
+  .flow-step { padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fffdf9; color: var(--ink-soft); font-size: 11.5px; font-weight: 650; line-height: 1.35; }
+  .flow-step strong { display: block; color: var(--ink); font-size: 12px; }
+  .flow-step small { color: var(--muted); font-weight: 500; }
+  .flow-arrow { color: var(--muted); font-size: 15px; font-weight: 700; }
+  .flow-note { margin: 9px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.6; }
+  aside { display: flex; flex-direction: column; gap: 16px; }
+  .note { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: rgba(255, 253, 248, 0.86); box-shadow: 0 8px 24px rgba(44, 34, 20, 0.05); }
+  .note h3 { margin: 0 0 10px; font-size: 15px; font-weight: 800; }
+  .note ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .note li { position: relative; padding-left: 16px; color: var(--ink-soft); font-size: 12.5px; line-height: 1.55; }
+  .note li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); opacity: 0.7; }
+  .note li b { color: var(--ink); }
+  .deploy-line { display: flex; flex-direction: column; gap: 8px; }
+  .deploy-row { display: flex; align-items: baseline; gap: 8px; font-size: 12px; color: var(--muted); }
+  .deploy-row code { padding: 2px 6px; border-radius: 5px; background: #f2ecdf; color: var(--ink-soft); font-family: Consolas, "Cascadia Mono", monospace; font-size: 11px; }
+  .deploy-row b { color: var(--ink); }
+  .foot { display: flex; justify-content: space-between; gap: 20px; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; }
+  .foot strong { color: var(--ink-soft); }
+</style>
+</head>
+<body>
+  <main class="page">
+    <header class="head">
+      <div>
+        <p class="eyebrow">EXPERIMENT 06 · ARCHITECTURE</p>
+        <h1>不迟交 · 四层架构</h1>
+        <p class="sub">
+          一个能独立运行、能被外部用户访问的最小完整技术栈：表现层负责交互与倒计时，服务层负责鉴权与业务规则，
+          数据层负责持久化，部署层负责把整条链路暴露到公网。
+        </p>
+      </div>
+      <div class="meta">
+        <span>Vue 3 + Vite</span>
+        <span>Node.js + Express</span>
+        <span>SQLite</span>
+        <span>SakuraFrp + 反向代理</span>
+      </div>
+    </header>
+
+    <div class="main">
+      <div class="layers">
+        <section class="layer p1">
+          <div class="layer-side"><span class="layer-no">LAYER 01</span><span class="layer-name">表现层</span></div>
+          <div class="layer-body">
+            <div class="layer-head"><h2>Vue 3 + Vite 响应式 Web</h2><span class="tag">PRESENTATION</span></div>
+            <p class="role">登录 / 注册、任务清单、课程管理、任务表单与筛选；按浏览器本地时区显示截止时间、倒计时和逾期标签。</p>
+            <div class="chips">
+              <span class="chip">登录 / 注册</span>
+              <span class="chip">任务卡片</span>
+              <span class="chip">新建 / 编辑弹窗</span>
+              <span class="chip">统计卡片</span>
+              <span class="chip">搜索与筛选</span>
+              <span class="chip">Toast / 确认弹窗</span>
+              <span class="chip">5 处响应式媒体查询</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="link"><span>HTTPS + JSON / Authorization: Bearer &lt;JWT&gt;</span></div>
+
+        <section class="layer p2">
+          <div class="layer-side"><span class="layer-no">LAYER 02</span><span class="layer-name">服务层</span></div>
+          <div class="layer-body">
+            <div class="layer-head"><h2>Node.js 22.12+ + Express 5</h2><span class="tag">SERVICE</span></div>
+            <p class="role">RESTful API：注册登录、课程与任务 CRUD、完成切换、统计聚合；JWT 鉴权、用户隔离、Zod 参数校验、统一响应与错误码。</p>
+            <div class="chips">
+              <span class="chip">auth / JWT</span>
+              <span class="chip">courses</span>
+              <span class="chip">tasks</span>
+              <span class="chip">stats</span>
+              <span class="chip">Zod 校验</span>
+              <span class="chip">Helmet</span>
+              <span class="chip">登录限流</span>
+              <span class="chip">静态资源托管</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="link"><span>better-sqlite3 · 预编译 SQL · 外键约束</span></div>
+
+        <section class="layer p3">
+          <div class="layer-side"><span class="layer-no">LAYER 03</span><span class="layer-name">数据层</span></div>
+          <div class="layer-body">
+            <div class="layer-head"><h2>SQLite 单文件数据库</h2><span class="tag">DATA</span></div>
+            <p class="role">三张核心表：users、courses、tasks；复合索引覆盖“按用户 + 截止时间”查询；时间存 UTC ISO-8601，逾期不落库。</p>
+            <div class="chips">
+              <span class="chip">users</span>
+              <span class="chip">courses</span>
+              <span class="chip">tasks</span>
+              <span class="chip">UNIQUE(user_id, name)</span>
+              <span class="chip">idx_tasks_user_due</span>
+              <span class="chip">idx_tasks_user_status</span>
+              <span class="chip">ON DELETE SET NULL</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="link"><span>运行环境与公网入口</span></div>
+
+        <section class="layer p4">
+          <div class="layer-side"><span class="layer-no">LAYER 04</span><span class="layer-name">部署层</span></div>
+          <div class="layer-body">
+            <div class="layer-head"><h2>Windows 主机 + SakuraFrp + 本地反向代理</h2><span class="tag">DEPLOYMENT</span></div>
+            <p class="role">一条 HTTPS 隧道同时承载实验五与实验六：代理按路径分流，实验五的 <code>/api</code>、<code>/web</code> 保持原样，本项目获得 <code>/buchi/</code> 子路径。</p>
+            <div class="flow">
+              <span class="flow-step"><strong>浏览器</strong><small>桌面 / 手机</small></span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-step"><strong>SakuraFrp 隧道</strong><small>HTTPS · 端口 37974</small></span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-step"><strong>反向代理</strong><small>127.0.0.1:3002</small></span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-step"><strong>实验六 3001</strong><small>/buchi/* 去掉前缀</small></span>
+              <span class="flow-arrow">↘</span>
+              <span class="flow-step"><strong>实验五 3000</strong><small>其它路径，保持原样</small></span>
+            </div>
+            <p class="flow-note">启动脚本：<code>启动在线演示.bat</code>　｜　健康检查：<code>/buchi/api/health</code>　｜　演示账号：demo / demo1234</p>
+          </div>
+        </section>
+      </div>
+
+      <aside>
+        <div class="note">
+          <h3>关键设计</h3>
+          <ul>
+            <li><b>用户隔离：</b>所有 SQL 都带 <code>user_id = req.user.id</code>；访问他人资源返回 403，不信任请求体里的 user_id。</li>
+            <li><b>时间口径：</b>due_at 统一存 UTC ISO 字符串；前端按本地时区展示；逾期由 due_at &lt; now 计算，不落库。</li>
+            <li><b>状态机：</b>TODO ⇄ DONE；完成写入 completed_at，取消完成清空；已完成任务不再计入逾期和今日/7 天统计。</li>
+            <li><b>视图与统计同口径：</b>今日到期、7 天内只列未完成；全部视图才包含已完成。</li>
+            <li><b>统一响应：</b><code>{ code, message, data }</code>；400 参数 / 401 未登录 / 403 越权 / 404 不存在 / 409 冲突 / 429 限流。</li>
+          </ul>
+        </div>
+
+        <div class="note">
+          <h3>部署边界</h3>
+          <div class="deploy-line">
+            <div class="deploy-row"><b>公网入口</b><code>https://api.u2550898.nyat.app:37974/buchi/</code></div>
+            <div class="deploy-row"><b>隧道</b><code>classhub_demo → 127.0.0.1:3002</code></div>
+            <div class="deploy-row"><b>本项目</b><code>3001</code>（Vue dist-buchi + Express + SQLite）</div>
+            <div class="deploy-row"><b>实验五</b><code>3000</code>（未改动）</div>
+            <div class="deploy-row"><b>数据文件</b><code>server/data/app.db</code></div>
+          </div>
+        </div>
+
+        <div class="note">
+          <h3>为什么这样分层</h3>
+          <ul>
+            <li>每一层都能单独替换：前端可换小程序，数据库可换 PostgreSQL，部署可换云主机。</li>
+            <li>接口契约先定，前后端字段名、状态值、时间格式保持一致。</li>
+            <li>测试从接口到页面贯通，部署路径变化只影响构建与代理。</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="foot">
+      <span><strong>不迟交</strong> · 作业与实验截止提醒系统 · 实验六 开放式自主项目实践</span>
+      <span>v1.0.0 · 2026-12-23 · 陈夏新</span>
+    </footer>
+  </main>
+</body>
+</html>

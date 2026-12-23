@@ -1,0 +1,33 @@
+{
+  "name": "bu-chijiao",
+  "version": "1.0.0",
+  "private": true,
+  "description": "不迟交 —— 作业与实验截止提醒系统",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w server\" \"npm run dev -w web\"",
+    "build": "npm run build -w web",
+    "build:buchi": "npm run build:buchi -w web",
+    "start": "npm run start -w server",
+    "seed": "npm run seed -w server --",
+    "test": "npm run test -w server && npm run test -w web",
+    "test:e2e": "npm run build && playwright test",
+    "test:all": "npm test && npm run test:e2e",
+    "board": "node scripts/build-board.mjs",
+    "report:export": "node scripts/export-report.mjs",
+    "demo:video": "node scripts/record-demo.mjs",
+    "shots": "node scripts/capture-screenshots.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "concurrently": "^10.1.0",
+    "jsdom": "^27.4.0"
+  }
+}

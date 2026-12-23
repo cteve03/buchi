@@ -1,0 +1,28 @@
+{
+  "name": "@bu-chijiao/web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "不迟交 表现层：Vue 3 + Vite 响应式 Web",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "build:buchi": "vite build --base=/buchi/ --outDir=dist-buchi",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.6"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/test-utils": "^2.4.6",
+    "jsdom": "^27.4.0",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

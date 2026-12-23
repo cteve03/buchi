@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>不迟交 · 作业与实验截止提醒系统 · Issue 看板</title>
+<style>
+  :root {
+    --paper: #f4efe5;
+    --surface: #fffdf8;
+    --ink: #1d2b2e;
+    --muted: #6d7a7b;
+    --line: #e3d8c4;
+    --brand: #c2410c;
+    --teal: #1f5f57;
+    --teal-soft: #e1efeb;
+    --amber: #a85a0a;
+    --amber-soft: #fbeed6;
+    --danger: #b42318;
+    --danger-soft: #fde8e5;
+    --green: #23724a;
+    --green-soft: #e0f1e7;
+    --purple: #7056b5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .board-page {
+    width: 1540px;
+    margin: 0 auto;
+    padding: 34px 32px 28px;
+    background:
+      radial-gradient(800px 360px at 90% 0%, rgba(194, 65, 12, 0.09), transparent 62%),
+      radial-gradient(700px 400px at 0% 100%, rgba(31, 95, 87, 0.08), transparent 62%),
+      var(--paper);
+  }
+  .board-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+  .eyebrow { margin: 0 0 8px; color: var(--brand); font-size: 12px; font-weight: 800; letter-spacing: 0.16em; }
+  h1 { margin: 0; font-size: 34px; line-height: 1.2; letter-spacing: -0.02em; }
+  .board-sub { margin: 9px 0 0; color: var(--muted); font-size: 14px; }
+  .board-meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .meta-pill { padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 253, 248, 0.8); color: var(--muted); font-size: 12.5px; font-weight: 650; }
+  .meta-pill strong { color: var(--ink); }
+  .board { display: grid; grid-template-columns: 0.9fr 0.95fr 1fr 1.9fr; gap: 18px; align-items: start; }
+  .column[data-status="Done"] .column-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .column { border: 1px solid var(--line); border-radius: 18px; background: rgba(255, 253, 248, 0.72); box-shadow: 0 10px 28px rgba(44, 34, 20, 0.06); overflow: hidden; }
+  .column-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 12px; border-bottom: 1px solid var(--line); }
+  .column-title { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 800; }
+  .column-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+  .column[data-status="Backlog"] .column-dot { background: var(--muted); }
+  .column[data-status="To Do"] .column-dot { background: var(--amber); }
+  .column[data-status="In Progress"] .column-dot { background: var(--purple); }
+  .column[data-status="Done"] .column-dot { background: var(--green); }
+  .column-count { padding: 2px 8px; border-radius: 999px; background: #efe7da; color: var(--ink); font-size: 12px; font-weight: 750; }
+  .column-hint { padding: 10px 16px 0; color: var(--muted); font-size: 11.5px; }
+  .column-cards { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+  .card { padding: 13px 13px 11px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: 0 3px 10px rgba(44, 34, 20, 0.05); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+  .issue-id { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
+  .priority { padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800; }
+  .priority.p0 { background: var(--danger-soft); color: var(--danger); }
+  .priority.p1 { background: var(--amber-soft); color: var(--amber); }
+  .priority.p2 { background: #ece6dc; color: #5b6363; }
+  .card h3 { margin: 0 0 9px; font-size: 14px; line-height: 1.45; font-weight: 750; }
+  .labels { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 11px; }
+  .label { padding: 2px 7px; border-radius: 999px; background: #f1ebde; color: #53605f; font-size: 10.5px; font-weight: 650; }
+  .card-foot { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 10.5px; }
+  .milestone { padding: 2px 6px; border-radius: 5px; background: #f5efe3; color: #6c5a42; font-weight: 700; }
+  .progress { padding: 2px 7px; border-radius: 999px; background: #f0e8fb; color: var(--purple); font-weight: 800; }
+  .assignee { margin-left: auto; font-weight: 650; }
+  .board-foot { display: flex; justify-content: space-between; margin-top: 20px; color: var(--muted); font-size: 12px; }
+  .legend { display: flex; gap: 14px; align-items: center; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+</style>
+</head>
+<body>
+  <main class="board-page">
+    <header class="board-head">
+      <div>
+        <p class="eyebrow">ISSUE BOARD · v1.0.0</p>
+        <h1>不迟交 · 作业与实验截止提醒系统</h1>
+        <p class="board-sub">从 P0 用户故事拆到可执行任务卡，按优先级与状态追踪；生成日期 2026-12-23。</p>
+      </div>
+      <div class="board-meta">
+        <span class="meta-pill">负责人 <strong>陈夏新</strong></span>
+        <span class="meta-pill">已完成 <strong>14 / 18</strong></span>
+        <span class="meta-pill">进行中 <strong>1</strong></span>
+      </div>
+    </header>
+
+    <section class="board">
+      
+      <section class="column" data-status="Backlog">
+        <div class="column-head">
+          <div class="column-title"><span class="column-dot"></span>Backlog</div>
+          <span class="column-count">3</span>
+        </div>
+        <div class="column-hint">以后再说（P2）</div>
+        <div class="column-cards">
+          
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-14</span>
+          <span class="priority p2">P2</span>
+        </div>
+        <h3>到期前自动提醒（邮件 / 微信）</h3>
+        <div class="labels"><span class="label">roadmap</span><span class="label">notification</span></div>
+        <div class="card-foot">
+          <span class="milestone">Next</span>
+          
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-15</span>
+          <span class="priority p2">P2</span>
+        </div>
+        <h3>任务清单导出 Excel</h3>
+        <div class="labels"><span class="label">roadmap</span><span class="label">export</span></div>
+        <div class="card-foot">
+          <span class="milestone">Next</span>
+          
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-16</span>
+          <span class="priority p2">P2</span>
+        </div>
+        <h3>多用户共享课程 / 小组协作</h3>
+        <div class="labels"><span class="label">roadmap</span><span class="label">collaboration</span></div>
+        <div class="card-foot">
+          <span class="milestone">Next</span>
+          
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+        </div>
+      </section>
+
+      <section class="column" data-status="To Do">
+        <div class="column-head">
+          <div class="column-title"><span class="column-dot"></span>To Do</div>
+          <span class="column-count">0</span>
+        </div>
+        <div class="column-hint">已排期、未开始</div>
+        <div class="column-cards">
+          
+        </div>
+      </section>
+
+      <section class="column" data-status="In Progress">
+        <div class="column-head">
+          <div class="column-title"><span class="column-dot"></span>In Progress</div>
+          <span class="column-count">1</span>
+        </div>
+        <div class="column-hint">正在做</div>
+        <div class="column-cards">
+          
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-13</span>
+          <span class="priority p0">P0</span>
+        </div>
+        <h3>3 名真实用户试用与反馈记录</h3>
+        <div class="labels"><span class="label">research</span><span class="label">user</span></div>
+        <div class="card-foot">
+          <span class="milestone">v1.0.0</span>
+          <span class="progress">1/3</span>
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+        </div>
+      </section>
+
+      <section class="column" data-status="Done">
+        <div class="column-head">
+          <div class="column-title"><span class="column-dot"></span>Done</div>
+          <span class="column-count">14</span>
+        </div>
+        <div class="column-hint">已完成并验证</div>
+        <div class="column-cards">
+          
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-01</span>
+          <span class="priority p0">P0</span>
+        </div>
+        <h3>用户注册、登录与 JWT 鉴权</h3>
+        <div class="labels"><span class="label">feature</span><span class="label">auth</span><span class="label">api</span></div>
+        <div class="card-foot">
+          <span class="milestone">v1.0.0</span>
+          
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-02</span>
+          <span class="priority p0">P0</span>
+        </div>
+        <h3>课程管理：新增、编辑、删除课程</h3>
+        <div class="labels"><span class="label">feature</span><span class="label">api</span><span class="label">ui</span></div>
+        <div class="card-foot">
+          <span class="milestone">v1.0.0</span>
+          
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-03</span>
+          <span class="priority p0">P0</span>
+        </div>
+        <h3>任务新增、编辑、删除与详情</h3>
+        <div class="labels"><span class="label">feature</span><span class="label">api</span><span class="label">ui</span></div>
+        <div class="card-foot">
+          <span class="milestone">v1.0.0</span>
+          
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-04</span>
+          <span class="priority p0">P0</span>
+        </div>
+        <h3>按截止时间排序、倒计时与逾期标红</h3>
+        <div class="labels"><span class="label">feature</span><span class="label">ui</span></div>
+        <div class="card-foot">
+          <span class="milestone">v1.0.0</span>
+          
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-05</span>
+          <span class="priority p0">P0</span>
+        </div>
+        <h3>任务完成与取消完成</h3>
+        <div class="labels"><span class="label">feature</span><span class="label">api</span><span class="label">ui</span></div>
+        <div class="card-foot">
+          <span class="milestone">v1.0.0</span>
+          
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-06</span>
+          <span class="priority p0">P0</span>
+        </div>
+        <h3>多用户数据隔离与越权防护</h3>
+        <div class="labels"><span class="label">security</span><span class="label">api</span></div>
+        <div class="card-foot">
+          <span class="milestone">v1.0.0</span>
+          
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-07</span>
+          <span class="priority p1">P1</span>
+        </div>
+        <h3>视图筛选、课程筛选与关键字搜索</h3>
+        <div class="labels"><span class="label">feature</span><span class="label">api</span><span class="label">ui</span></div>
+        <div class="card-foot">
+          <span class="milestone">v1.0.0</span>
+          
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-08</span>
+          <span class="priority p1">P1</span>
+        </div>
+        <h3>移动端响应式布局</h3>
+        <div class="labels"><span class="label">ui</span><span class="label">mobile</span></div>
+        <div class="card-foot">
+          <span class="milestone">v1.0.0</span>
+          
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-09</span>
+          <span class="priority p0">P0</span>
+        </div>
+        <h3>统一接口契约、响应格式与错误码</h3>
+        <div class="labels"><span class="label">api</span><span class="label">docs</span></div>
+        <div class="card-foot">
+          <span class="milestone">v1.0.0</span>
+          
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-10</span>
+          <span class="priority p0">P0</span>
+        </div>
+        <h3>四层技术选型与架构设计</h3>
+        <div class="labels"><span class="label">architecture</span><span class="label">docs</span></div>
+        <div class="card-foot">
+          <span class="milestone">v1.0.0</span>
+          
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-11</span>
+          <span class="priority p0">P0</span>
+        </div>
+        <h3>共享隧道反向代理与 /buchi/ 子路径部署</h3>
+        <div class="labels"><span class="label">deploy</span><span class="label">ops</span></div>
+        <div class="card-foot">
+          <span class="milestone">v1.0.0</span>
+          
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-12</span>
+          <span class="priority p0">P0</span>
+        </div>
+        <h3>自动化测试：接口、组件与 E2E</h3>
+        <div class="labels"><span class="label">test</span><span class="label">quality</span></div>
+        <div class="card-foot">
+          <span class="milestone">v1.0.0</span>
+          
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-17</span>
+          <span class="priority p0">P0</span>
+        </div>
+        <h3>README、接口文档与实验报告</h3>
+        <div class="labels"><span class="label">docs</span></div>
+        <div class="card-foot">
+          <span class="milestone">v1.0.0</span>
+          
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="issue-id">ISSUE-18</span>
+          <span class="priority p0">P0</span>
+        </div>
+        <h3>演示视频与答辩准备</h3>
+        <div class="labels"><span class="label">demo</span><span class="label">docs</span></div>
+        <div class="card-foot">
+          <span class="milestone">v1.0.0</span>
+          
+          <span class="assignee">陈夏新</span>
+        </div>
+      </article>
+        </div>
+      </section>
+    </section>
+
+    <footer class="board-foot">
+      <div class="legend">
+        <span><i style="background:#b42318"></i>P0 不做就不成立</span>
+        <span><i style="background:#a85a0a"></i>P1 重要但可延后</span>
+        <span><i style="background:#6d7a7b"></i>P2 锦上添花</span>
+      </div>
+      <span>数据源：docs/issues.json · 本地看板 HTML（docs/issue-board.html）</span>
+    </footer>
+  </main>
+</body>
+</html>

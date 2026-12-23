@@ -1,0 +1,30 @@
+实验六 不迟交 测试结果汇总
+
+环境：Windows 11 / Node.js v24.12.0 / npm 11.6.2 / SQLite 3.53.2 / Edge 159 / Vitest 5.1.2 / Playwright 1.66.1
+
+命令与结果（2026-12-23）：
+1) npm test
+   服务端：tests/auth.test.js 13/13；tests/courses.test.js 9/9；tests/tasks.test.js 18/18；tests/time.test.js 3/3
+   前端：src/utils/time.test.js 13/13；TaskCard 5/5；StatCards 4/4；TaskFormModal 5/5
+   合计：70 / 70 通过
+2) npm run test:e2e
+   构建 web/dist 后运行 Playwright：4 / 4 通过
+   覆盖：游客被拦截与注册、错误密码提示与登录、课程/任务完整主链路、课程删除置空、375px 无横向滚动、重新登录数据仍在
+   合计：4 / 4 通过
+3) 总通过：74 / 74（100%）
+
+接口 / 组件 / E2E 的代表性用例、缺陷案例、联调差异与边界条件：
+- 见 docs/TESTING.md（41 条用例矩阵 + 2 个缺陷 + 3 个联调差异）
+- 见 docs/PROCESS.md（迭代记录、Issue 看板、AI 使用与审查）
+
+缺陷摘要：
+- 倒计时 ≥1 天使用 Math.ceil 导致 2 天 1 小时显示“还有 3 天”；改为 Math.floor（最小 1 天），新增单测与 E2E 断言。
+- Helmet 默认 CSP 与自定义 upgradeInsecureRequests 重复导致启动退出；删除默认 upgrade-insecure-requests 键后修复，新增安全头检查。
+
+原始输出：
+- 提交材料/测试记录/单元与接口测试输出.txt
+- 提交材料/测试记录/E2E测试输出.txt
+
+真实用户验证：
+- 本人（陈夏新，目标用户）通过公网地址试用：登录、看清单、新建、完成、手机宽度；删除测试任务后演示数据恢复 9 条；满意度 4/5。
+- 同学 B、C 待补录（不编造）；详见 docs/USER_RESEARCH.md 与 提交材料/用户试用记录表.md。

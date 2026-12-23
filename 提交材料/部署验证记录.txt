@@ -1,0 +1,18 @@
+实验六 不迟交 部署验证记录
+记录时间：2026-12-23 20:31:03
+
+本机 3001 /api/health => HTTP 200 | application/json; charset=utf-8 | {"code":0,"message":"ok","data":{"status":"ok","db":"ok","time":"2026-12-23T12:31:03.272Z","version":"1.0.0"}}
+本机 3002 /buchi/api/health => HTTP 200 | application/json; charset=utf-8 | {"code":0,"message":"ok","data":{"status":"ok","db":"ok","time":"2026-12-23T12:31:03.307Z","version":"1.0.0"}}
+本机 3002 /api/health => HTTP 200 | application/json; charset=utf-8 | {"code":0,"message":"ok","data":{"status":"ok","db":"connected","name":"chengfeng-runner-api","version":"1.0.0","time":"2026-12-23T12:31:03.328Z","contracts":{"types":["PARCEL","BUY","DELIVER","OTHER"],"statuses":["PENDING","ONGOING","COMPLETED","CANCELLED"],"roles":["USER","RUNNER","ADMIN"]}}}
+本机 3002 /buchi/ => HTTP 200 | text/html; charset=utf-8 | (HTML, 741 bytes)
+本机 3002 /web/ => HTTP 200 | text/html; charset=utf-8 | (HTML, 1300 bytes)
+公网 /buchi/api/health => HTTP 200 | application/json; charset=utf-8 | {"code":0,"message":"ok","data":{"status":"ok","db":"ok","time":"2026-12-23T12:31:04.360Z","version":"1.0.0"}}
+公网 /api/health => HTTP 200 | application/json; charset=utf-8 | {"code":0,"message":"ok","data":{"status":"ok","db":"connected","name":"chengfeng-runner-api","version":"1.0.0","time":"2026-12-23T12:31:05.168Z","contracts":{"types":["PARCEL","BUY","DELIVER","OTHER"],"statuses":["PENDING","ONGOING","COMPLETED","CANCELLED"],"roles":["USER","RUNNER","ADMIN"]}}}
+公网 /buchi/ => HTTP 200 | text/html; charset=utf-8 | (HTML, 741 bytes)
+公网 /web/ => HTTP 200 | text/html; charset=utf-8 | (HTML, 1300 bytes)
+公网 /buchi/demo.mp4 => HTTP 200 | video/mp4 | 1246600 bytes
+
+demo 登录：成功；课程 4 门；任务 9 条
+demo 统计：{"total":9,"todo":8,"done":1,"overdue":2,"today":2,"week":6,"generated_at":"2026-12-23T12:31:07.607Z","timezone":"Asia/Shanghai"}
+
+启动方式：server/src/index.js（生产 .env，3001）+ deploy/proxy.mjs（3002）；SakuraFrp 隧道 classhub_demo 本地端口 3002；实验五保持 3000。

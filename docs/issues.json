@@ -1,0 +1,249 @@
+{
+  "project": "不迟交 · 作业与实验截止提醒系统",
+  "milestone": "v1.0.0",
+  "assignee": "陈夏新",
+  "generatedAt": "2026-12-23",
+  "issues": [
+    {
+      "id": "ISSUE-01",
+      "title": "用户注册、登录与 JWT 鉴权",
+      "priority": "P0",
+      "status": "Done",
+      "milestone": "v1.0.0",
+      "labels": ["feature", "auth", "api"],
+      "summary": "实现注册、登录、当前用户接口；密码使用 bcrypt 哈希，登录签发 JWT。",
+      "acceptance": [
+        "未登录访问任务页返回 401 并跳转登录页",
+        "用户名重复返回 409，密码至少 6 位",
+        "密码不落库、不出现在任何响应中"
+      ]
+    },
+    {
+      "id": "ISSUE-02",
+      "title": "课程管理：新增、编辑、删除课程",
+      "priority": "P0",
+      "status": "Done",
+      "milestone": "v1.0.0",
+      "labels": ["feature", "api", "ui"],
+      "summary": "课程按用户隔离；同账号课程名唯一；删除课程时任务置空而不级联删除。",
+      "acceptance": [
+        "空课程名返回 400",
+        "同账号重名返回 409",
+        "删除课程后关联任务变为未分类"
+      ]
+    },
+    {
+      "id": "ISSUE-03",
+      "title": "任务新增、编辑、删除与详情",
+      "priority": "P0",
+      "status": "Done",
+      "milestone": "v1.0.0",
+      "labels": ["feature", "api", "ui"],
+      "summary": "支持标题、课程、类型、截止时间、备注；允许创建已过期的任务并立即标红。",
+      "acceptance": [
+        "必填齐全时 3 秒内创建成功",
+        "标题为空、时间格式错误、关联他人课程返回 400",
+        "删除后详情返回 404"
+      ]
+    },
+    {
+      "id": "ISSUE-04",
+      "title": "按截止时间排序、倒计时与逾期标红",
+      "priority": "P0",
+      "status": "Done",
+      "milestone": "v1.0.0",
+      "labels": ["feature", "ui"],
+      "summary": "默认按 due_at 升序；前端显示“还有几天 / 还剩几小时 / 已逾期几天”；逾期不落库。",
+      "acceptance": [
+        "多条任务按 due_at 升序排列",
+        "截止在 3 天后显示“还有 3 天”",
+        "已过截止时间且未完成的任务显示红色逾期标签"
+      ]
+    },
+    {
+      "id": "ISSUE-05",
+      "title": "任务完成与取消完成",
+      "priority": "P0",
+      "status": "Done",
+      "milestone": "v1.0.0",
+      "labels": ["feature", "api", "ui"],
+      "summary": "PATCH /tasks/{id}/complete 支持显式 completed 与无参数切换；完成时记录 completed_at。",
+      "acceptance": [
+        "完成后状态为 DONE 并写入 completed_at",
+        "重复完成保持幂等，取消完成清空 completed_at",
+        "已完成任务不再计入逾期和未完成统计"
+      ]
+    },
+    {
+      "id": "ISSUE-06",
+      "title": "多用户数据隔离与越权防护",
+      "priority": "P0",
+      "status": "Done",
+      "milestone": "v1.0.0",
+      "labels": ["security", "api"],
+      "summary": "所有查询按 req.user.id 过滤；访问、修改、删除他人任务或课程返回 403；不信任请求体 user_id。",
+      "acceptance": [
+        "用户 B 看不到、改不了、删不了用户 A 的任务",
+        "请求体伪造 user_id / status 不生效",
+        "不存在资源返回 404，非本人资源返回 403"
+      ]
+    },
+    {
+      "id": "ISSUE-07",
+      "title": "视图筛选、课程筛选与关键字搜索",
+      "priority": "P1",
+      "status": "Done",
+      "milestone": "v1.0.0",
+      "labels": ["feature", "api", "ui"],
+      "summary": "未完成 / 今日到期 / 7 天内 / 已完成 / 全部 / 逾期；按课程、关键字（标题、备注、课程名）筛选，大小写不敏感。",
+      "acceptance": [
+        "各视图返回对应集合，计数与统计卡片一致",
+        "LIKE 通配符 %、_ 被转义为字面量",
+        "搜索支持分页与组合筛选"
+      ]
+    },
+    {
+      "id": "ISSUE-08",
+      "title": "移动端响应式布局",
+      "priority": "P1",
+      "status": "Done",
+      "milestone": "v1.0.0",
+      "labels": ["ui", "mobile"],
+      "summary": "5 处媒体查询；375px 宽度下导航换行、表单单列、弹窗变为底部抽屉、无横向滚动。",
+      "acceptance": [
+        "375px 视口下首页和课程页 scrollWidth 不超过 innerWidth",
+        "手机端可以打开新建任务弹窗并操作",
+        "已完成 / 逾期 / 类型标签仍然可读"
+      ]
+    },
+    {
+      "id": "ISSUE-09",
+      "title": "统一接口契约、响应格式与错误码",
+      "priority": "P0",
+      "status": "Done",
+      "milestone": "v1.0.0",
+      "labels": ["api", "docs"],
+      "summary": "统一 { code, message, data }；错误码 400/401/403/404/409/429/500；时间统一 UTC ISO-8601。",
+      "acceptance": [
+        "成功响应 code=0",
+        "错误响应带明确中文 message 与 HTTP 状态码",
+        "接口文档列出全部端点、参数与错误码"
+      ]
+    },
+    {
+      "id": "ISSUE-10",
+      "title": "四层技术选型与架构设计",
+      "priority": "P0",
+      "status": "Done",
+      "milestone": "v1.0.0",
+      "labels": ["architecture", "docs"],
+      "summary": "表现层 Vue 3 + Vite；服务层 Node.js + Express；数据层 SQLite；部署层 Sakura 隧道 + 反向代理。",
+      "acceptance": [
+        "四层职责、通信协议与数据流在架构图中标明",
+        "选型理由包含放弃方案与代价",
+        "部署层可被公网访问"
+      ]
+    },
+    {
+      "id": "ISSUE-11",
+      "title": "共享隧道反向代理与 /buchi/ 子路径部署",
+      "priority": "P0",
+      "status": "Done",
+      "milestone": "v1.0.0",
+      "labels": ["deploy", "ops"],
+      "summary": "新增 3002 反向代理：/buchi/* 去前缀转发到 3001，其余路径转发到 3000；隧道本地端口由 3000 改为 3002。",
+      "acceptance": [
+        "https://.../buchi/ 正常打开项目，/buchi/api/health 返回 200",
+        "/api/health 与 /web/ 仍指向实验五",
+        "Vite base 与 Vue Router base 在子路径下工作正常"
+      ]
+    },
+    {
+      "id": "ISSUE-12",
+      "title": "自动化测试：接口、组件与 E2E",
+      "priority": "P0",
+      "status": "Done",
+      "milestone": "v1.0.0",
+      "labels": ["test", "quality"],
+      "summary": "Vitest 覆盖接口与组件；Playwright 覆盖注册登录、课程任务 CRUD、筛选、完成、删除和 375px 移动端。",
+      "acceptance": [
+        "接口测试覆盖正常、参数异常、状态非法、权限越界",
+        "测试与 E2E 全部通过",
+        "缺陷修复后有回归测试"
+      ]
+    },
+    {
+      "id": "ISSUE-13",
+      "title": "3 名真实用户试用与反馈记录",
+      "priority": "P0",
+      "status": "In Progress",
+      "milestone": "v1.0.0",
+      "labels": ["research", "user"],
+      "summary": "本人已完成线上试用与反馈（4/5）；同学 B、C 的试用记录待补充。",
+      "acceptance": [
+        "至少 3 名真实用户完成试用",
+        "每人有身份、场景、原话与 1-5 分满意度",
+        "反馈按功能问题、体验问题、新需求分类"
+      ],
+      "progress": "1/3"
+    },
+    {
+      "id": "ISSUE-14",
+      "title": "到期前自动提醒（邮件 / 微信）",
+      "priority": "P2",
+      "status": "Backlog",
+      "milestone": "Next",
+      "labels": ["roadmap", "notification"],
+      "summary": "下一迭代候选：在截止前 1 天和当天推送提醒。",
+      "acceptance": []
+    },
+    {
+      "id": "ISSUE-15",
+      "title": "任务清单导出 Excel",
+      "priority": "P2",
+      "status": "Backlog",
+      "milestone": "Next",
+      "labels": ["roadmap", "export"],
+      "summary": "按课程和状态导出 CSV/XLSX，便于学期末归档。",
+      "acceptance": []
+    },
+    {
+      "id": "ISSUE-16",
+      "title": "多用户共享课程 / 小组协作",
+      "priority": "P2",
+      "status": "Backlog",
+      "milestone": "Next",
+      "labels": ["roadmap", "collaboration"],
+      "summary": "下一迭代候选：同一门课的成员共享任务清单。",
+      "acceptance": []
+    },
+    {
+      "id": "ISSUE-17",
+      "title": "README、接口文档与实验报告",
+      "priority": "P0",
+      "status": "Done",
+      "milestone": "v1.0.0",
+      "labels": ["docs"],
+      "summary": "补齐 README、API 文档、架构/数据设计、过程记录、10 章实验报告与提交说明。",
+      "acceptance": [
+        "README 含启动、目录、环境和部署说明",
+        "接口文档覆盖全部端点",
+        "实验报告覆盖提交清单 8 项与 5 道思考题"
+      ]
+    },
+    {
+      "id": "ISSUE-18",
+      "title": "演示视频与答辩准备",
+      "priority": "P0",
+      "status": "Done",
+      "milestone": "v1.0.0",
+      "labels": ["demo", "docs"],
+      "summary": "录制 2 分钟核心链路演示，写 8 分钟答辩提纲与复盘。",
+      "acceptance": [
+        "视频走通真实用户主链路",
+        "视频可通过公网地址访问",
+        "包含价值、架构、测试与反馈的答辩提纲"
+      ]
+    }
+  ]
+}
